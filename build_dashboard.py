@@ -34,7 +34,7 @@ h1{margin:0 0 4px}h2{margin:32px 0 10px;font-size:17px}.mut{color:var(--mut)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px}.card b{display:block;font-size:24px}
 .wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
 .ev{border-left:3px solid var(--info);padding:6px 10px;margin:6px 0;background:var(--card);border-radius:0 6px 6px 0}
-.ev.regression,.ev.error,.ev.removed_model{border-color:var(--bad)}.ev.new_model{border-color:var(--ok)}
+.ev.regression,.ev.outage,.ev.error,.ev.removed_model{border-color:var(--bad)}.ev.new_model{border-color:var(--ok)}
 .tag{font-size:12px;color:var(--mut)}svg{vertical-align:middle}
 </style></head><body>
 <h1>Frontier Model Monitor</h1>
@@ -47,7 +47,7 @@ h1{margin:0 0 4px}h2{margin:32px 0 10px;font-size:17px}.mut{color:var(--mut)}
 <script>
 const D=JSON.parse(document.getElementById('d').textContent);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const LABEL={new_model:'New model',removed_model:'Model removed',regression:'Regression',error:'Provider error'};
+const LABEL={new_model:'New model',removed_model:'Model removed',regression:'Regression',outage:'Provider outage',error:'Provider error'};
 const evs=[...D.events].reverse(), last=D.probes.at(-1)?.ts||D.events.at(-1)?.ts;
 const open=evs.filter(e=>e.kind==='regression'||e.kind==='error').length;
 const total=Object.values(D.snapshots).reduce((a,b)=>a+b,0);

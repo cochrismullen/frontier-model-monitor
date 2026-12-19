@@ -84,16 +84,36 @@ PROVIDERS = [
 ENV = {p[0]: p[1] for p in PROVIDERS}
 
 
-def http(url, headers=None, body=None, timeout=90):
+TRANSIENT = (429, 500, 502, 503, 504)
+
+
+def http(url, headers=None, body=None, timeout=90, retries=3):
+    """JSON request; retries transient failures (429/5xx/network) with backoff."""
     h = {"User-Agent": "frontier-monitor/2.0", **(headers or {})}
     data = None
     if body is not None:
         data = json.dumps(body).encode()
         h["Content-Type"] = "application/json"
-    req = urllib.request.Request(url, data=data, headers=h)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        raw = r.read()
-        return json.loads(raw) if raw else {}
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, data=data, headers=h)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                raw = r.read()
+                return json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as e:
+            if e.code not in TRANSIENT or attempt == retries - 1:
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == retries - 1:
+                raise
+        time.sleep(2 * (attempt + 1))
+
+
+def is_outage(e):
+    """True for provider-side/network failures (not bad keys, bad model ids, or wrong answers)."""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code in TRANSIENT
+    return isinstance(e, (urllib.error.URLError, TimeoutError, OSError))
 
 
 # ---------- probes ----------
@@ -158,7 +178,7 @@ def ask(provider, model, key, prompt):
     return j["choices"][0]["message"].get("content") or "", u.get("prompt_tokens"), u.get("completion_tokens")
 
 
-def run_probes(errors):
+def run_probes(errors, outages):
     """Run suite on models in probe_models.json. Returns list of result dicts."""
     if not PROBE_CFG.exists():
         PROBE_CFG.write_text(json.dumps({p[0]: "" for p in PROVIDERS}, indent=2))
@@ -170,14 +190,14 @@ def run_probes(errors):
         key = os.environ.get(ENV.get(provider, ""))
         if not model or not key:
             continue
-        passed, lat, tin, tout, fails = 0, [], 0, 0, []
+        passed, lat, tin, tout, fails, down = 0, [], 0, 0, [], []
         for pid, prompt, check in PROBES:
             t0 = time.time()
             try:
                 text, a, b = ask(provider, model, key, prompt)
             except Exception as e:  # network/API errors count as failures
                 errors.append(f"probe {provider}/{model}/{pid}: {e}")
-                fails.append(pid)
+                (down if is_outage(e) else fails).append(pid)
                 continue
             lat.append(time.time() - t0)
             tin += a or 0
@@ -186,9 +206,13 @@ def run_probes(errors):
                 passed += 1
             else:
                 fails.append(pid)
+        graded = len(PROBES) - len(down)
+        if graded == 0:  # provider never answered: an outage, not a quality result
+            outages.append(f"{provider}/{model}: no response after retries")
+            continue
         results.append({
             "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "provider": provider, "model": model, "passed": passed, "total": len(PROBES),
+            "provider": provider, "model": model, "passed": passed, "total": graded, "unavailable": len(down),
             "avg_latency_s": round(sum(lat) / len(lat), 2) if lat else None,
             "tokens_in": tin, "tokens_out": tout, "failed": fails,
         })
@@ -260,12 +284,12 @@ def main():
                 changes.append((name, added, removed))
     STATE.write_text(json.dumps(new_state, indent=2))
 
-    probe_results, regressions = [], []
+    probe_results, regressions, outages = [], [], []
     if probe:
-        probe_results = run_probes(errors)
+        probe_results = run_probes(errors, outages)
         for r in probe_results:
             prev = last_probe(r["provider"], r["model"])
-            if prev and r["passed"] < prev["passed"]:
+            if prev and r["passed"] / r["total"] < prev["passed"] / prev["total"]:
                 regressions.append(f"{r['provider']}/{r['model']}: {prev['passed']}/{prev['total']} -> "
                                    f"{r['passed']}/{r['total']} (failed: {', '.join(r['failed'])})")
         if probe_results:
@@ -287,6 +311,8 @@ def main():
               f"{r['tokens_in']}/{r['tokens_out']} |" for r in probe_results]
     if regressions:
         L += ["", "## Regressions"] + [f"- {x}" for x in regressions]
+    if outages:
+        L += ["", "## Provider outages"] + [f"- {o}" for o in outages]
     if errors:
         L += ["", "## Errors"] + [f"- {e}" for e in errors]
     if skipped:
@@ -306,10 +332,12 @@ def main():
             log_event("removed_model", name, m, al)
     for x in regressions:
         log_event("regression", x.split("/")[0], x, al)
+    for o in outages:
+        log_event("outage", o.split("/")[0], o, al)
     for e in errors:
         log_event("error", e.split(":")[0].replace("probe ", "").split("/")[0], e, False)
 
-    if alert and (changes or regressions):
+    if alert and (changes or regressions or outages):
         parts = []
         for name, added, removed in changes:
             if added:
@@ -317,6 +345,7 @@ def main():
             if removed:
                 parts.append(f"{name} removed: {', '.join(removed)}")
         parts += [f"Regression: {x}" for x in regressions]
+        parts += [f"Outage: {o}" for o in outages]
         send_alerts("Frontier model monitor: changes detected", "\n".join(parts))
     return 0
 

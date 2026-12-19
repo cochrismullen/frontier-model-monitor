@@ -95,3 +95,73 @@ def test_dashboard_builds_and_escapes(tmp_path):
     html = out.read_text()
     assert "Frontier Model Monitor" in html and '"OpenAI": 2' in html
     assert "</script><b>" not in html  # embedded data cannot break out of the script tag
+
+
+def _err(code):
+    import urllib.error
+    return urllib.error.HTTPError("http://x", code, "err", {}, None)
+
+
+def test_http_retries_transient_then_succeeds(monkeypatch):
+    calls = {"n": 0}
+
+    class Resp:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b'{"ok": 1}'
+
+    def fake_urlopen(req, timeout=0):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise _err(503)
+        return Resp()
+    monkeypatch.setattr(fm.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(fm.time, "sleep", lambda s: None)
+    assert fm.http("http://x") == {"ok": 1} and calls["n"] == 3
+
+
+def test_http_does_not_retry_auth_errors(monkeypatch):
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=0):
+        calls["n"] += 1
+        raise _err(401)
+    monkeypatch.setattr(fm.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(fm.time, "sleep", lambda s: None)
+    try:
+        fm.http("http://x")
+        assert False
+    except Exception as e:
+        assert e.code == 401 and calls["n"] == 1
+
+
+def test_outage_vs_failure_classification():
+    assert fm.is_outage(_err(503)) and fm.is_outage(_err(429))
+    assert not fm.is_outage(_err(401)) and not fm.is_outage(_err(404))
+
+
+def test_total_outage_is_not_a_regression(tmp_path, monkeypatch):
+    for n in ("DATA", "STATE", "REPORT"):
+        monkeypatch.setattr(fm, n, tmp_path / ("x" if n == "DATA" else n.lower()))
+    monkeypatch.setattr(fm, "DATA", tmp_path)
+    monkeypatch.setattr(fm, "PROBE_CFG", tmp_path / "probe_models.json")
+    monkeypatch.setattr(fm, "PROBE_LOG", tmp_path / "probe_log.jsonl")
+    monkeypatch.setattr(fm, "EVENTS", tmp_path / "events.jsonl")
+    monkeypatch.setattr(fm, "STATE", tmp_path / "snapshots.json")
+    monkeypatch.setattr(fm, "REPORT", tmp_path / "report.md")
+    (tmp_path / "probe_models.json").write_text(json.dumps({"OpenAI": "m"}))
+    (tmp_path / "probe_log.jsonl").write_text(json.dumps(
+        {"provider": "OpenAI", "model": "m", "passed": 4, "total": 4}) + "\n")
+    monkeypatch.setattr(sys, "argv", ["x", "--probe", "--no-alert"])
+    for _, env, *_ in fm.PROVIDERS:
+        monkeypatch.delenv(env, raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "k")
+    monkeypatch.setattr(fm, "http", lambda *a, **k: {"data": [{"id": "m"}]})
+
+    def down(*a, **k):
+        raise _err(503)
+    monkeypatch.setattr(fm, "ask", down)
+    fm.main()
+    kinds = [json.loads(l)["kind"] for l in (tmp_path / "events.jsonl").read_text().splitlines()]
+    assert "outage" in kinds and "regression" not in kinds
+    assert "Provider outages" in (tmp_path / "report.md").read_text()
