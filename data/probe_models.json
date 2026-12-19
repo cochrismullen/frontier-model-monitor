@@ -1,0 +1,12 @@
+{
+  "OpenAI": "",
+  "Anthropic": "claude-sonnet-5-5",
+  "Google Gemini": "gemini-3.8-flash",
+  "xAI": "",
+  "Mistral": "",
+  "DeepSeek": "",
+  "Cohere": "",
+  "Meta Llama": "",
+  "Alibaba Qwen": "",
+  "Moonshot Kimi": ""
+}
