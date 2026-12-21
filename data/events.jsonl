@@ -2,3 +2,6 @@
 {"ts": "2026-12-19T19:09:26+00:00", "kind": "error", "provider": "Google Gemini", "detail": "probe Google Gemini/gemini-3.8-flash/exact: HTTP Error 503: Service Unavailable", "alerted": false}
 {"ts": "2026-12-19T19:09:26+00:00", "kind": "error", "provider": "Google Gemini", "detail": "probe Google Gemini/gemini-3.8-flash/reason: HTTP Error 503: Service Unavailable", "alerted": false}
 {"ts": "2026-12-19T19:09:26+00:00", "kind": "error", "provider": "Google Gemini", "detail": "probe Google Gemini/gemini-3.8-flash/json: HTTP Error 503: Service Unavailable", "alerted": false}
+{"ts": "2026-12-21T21:58:48+00:00", "kind": "new_model", "provider": "Anthropic", "detail": "claude-opus-5-6", "alerted": false}
+{"ts": "2026-12-21T21:58:48+00:00", "kind": "new_model", "provider": "Anthropic", "detail": "claude-sonnet-5-6", "alerted": false}
+{"ts": "2026-12-21T21:58:48+00:00", "kind": "error", "provider": "Google Gemini", "detail": "probe Google Gemini/gemini-3.8-flash/json: HTTP Error 503: Service Unavailable", "alerted": false}

@@ -1,13 +1,18 @@
-# Frontier model report (2026-12-20 18:07 UTC)
+# Frontier model report (2026-12-21 21:58 UTC)
 
 ## Model list changes
-No changes.
+### Anthropic
+- NEW: `claude-opus-5-6`
+- NEW: `claude-sonnet-5-6`
 
 ## Probe results
 | Provider | Model | Pass | Avg latency | Tokens in/out |
 |---|---|---|---|---|
-| Anthropic | claude-sonnet-5-5 | 4/4 | 0.65s | 143/26 |
-| Google Gemini | gemini-3.8-flash | 4/4 | 59.05s | 89/17 |
+| Anthropic | claude-sonnet-5-5 | 4/4 | 0.68s | 143/26 |
+| Google Gemini | gemini-3.8-flash | 3/3 | 45.56s | 65/6 |
+
+## Errors
+- probe Google Gemini/gemini-3.8-flash/json: HTTP Error 503: Service Unavailable
 
 ## Skipped (no key)
 - OpenAI (set OPENAI_API_KEY)
@@ -20,5 +25,5 @@ No changes.
 - Moonshot Kimi (set MOONSHOT_API_KEY)
 
 ## Inventory
-- **Anthropic**: 13 models
+- **Anthropic**: 15 models
 - **Google Gemini**: 75 models
