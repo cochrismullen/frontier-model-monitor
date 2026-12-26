@@ -1,4 +1,4 @@
-# Frontier model report (2026-12-25 19:41 UTC)
+# Frontier model report (2026-12-26 18:44 UTC)
 
 ## Model list changes
 No changes.
@@ -6,12 +6,13 @@ No changes.
 ## Probe results
 | Provider | Model | Pass | Avg latency | Tokens in/out |
 |---|---|---|---|---|
-| Anthropic | claude-sonnet-5-5 | 4/4 | 0.74s | 143/26 |
-| Google Gemini | gemini-3.8-flash | 2/2 | 95.46s | 33/12 |
+| Anthropic | claude-sonnet-5-5 | 4/4 | 0.66s | 143/26 |
+| Google Gemini | gemini-3.8-flash | 1/1 | 51.55s | 41/1 |
 
 ## Errors
-- probe Google Gemini/gemini-3.8-flash/arith: The read operation timed out
-- probe Google Gemini/gemini-3.8-flash/reason: HTTP Error 503: Service Unavailable
+- probe Google Gemini/gemini-3.8-flash/arith: HTTP Error 503: Service Unavailable
+- probe Google Gemini/gemini-3.8-flash/exact: HTTP Error 503: Service Unavailable
+- probe Google Gemini/gemini-3.8-flash/json: The read operation timed out
 
 ## Skipped (no key)
 - OpenAI (set OPENAI_API_KEY)
