@@ -21,3 +21,5 @@
 {"ts": "2026-12-27T18:49:04+00:00", "provider": "Google Gemini", "model": "gemini-3.8-flash", "passed": 1, "total": 1, "unavailable": 3, "avg_latency_s": 119.55, "tokens_in": 24, "tokens_out": 11, "failed": []}
 {"ts": "2026-12-28T23:35:21+00:00", "provider": "Anthropic", "model": "claude-sonnet-5-5", "passed": 4, "total": 4, "unavailable": 0, "avg_latency_s": 0.72, "tokens_in": 143, "tokens_out": 26, "failed": []}
 {"ts": "2026-12-28T23:36:08+00:00", "provider": "Google Gemini", "model": "gemini-3.8-flash", "passed": 4, "total": 4, "unavailable": 0, "avg_latency_s": 11.89, "tokens_in": 89, "tokens_out": 17, "failed": []}
+{"ts": "2026-12-29T21:00:08+00:00", "provider": "Anthropic", "model": "claude-sonnet-5-5", "passed": 4, "total": 4, "unavailable": 0, "avg_latency_s": 0.56, "tokens_in": 143, "tokens_out": 26, "failed": []}
+{"ts": "2026-12-29T21:05:17+00:00", "provider": "Google Gemini", "model": "gemini-3.8-flash", "passed": 2, "total": 2, "unavailable": 2, "avg_latency_s": 40.15, "tokens_in": 56, "tokens_out": 4, "failed": []}
