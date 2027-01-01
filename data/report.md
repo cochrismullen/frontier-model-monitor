@@ -1,4 +1,4 @@
-# Frontier model report (2026-12-31 20:51 UTC)
+# Frontier model report (2027-01-01 21:09 UTC)
 
 ## Model list changes
 No changes.
@@ -6,8 +6,11 @@ No changes.
 ## Probe results
 | Provider | Model | Pass | Avg latency | Tokens in/out |
 |---|---|---|---|---|
-| Anthropic | claude-sonnet-5-5 | 4/4 | 0.67s | 143/26 |
-| Google Gemini | gemini-3.8-flash | 4/4 | 95.53s | 89/16 |
+| Anthropic | claude-sonnet-5-5 | 4/4 | 0.68s | 143/26 |
+| Google Gemini | gemini-3.8-flash | 3/3 | 7.26s | 74/14 |
+
+## Errors
+- probe Google Gemini/gemini-3.8-flash/arith: The read operation timed out
 
 ## Skipped (no key)
 - OpenAI (set OPENAI_API_KEY)

@@ -19,3 +19,4 @@
 {"ts": "2026-12-29T21:05:17+00:00", "kind": "error", "provider": "Google Gemini", "detail": "probe Google Gemini/gemini-3.8-flash/json: The read operation timed out", "alerted": false}
 {"ts": "2026-12-30T23:51:15+00:00", "kind": "error", "provider": "Google Gemini", "detail": "probe Google Gemini/gemini-3.8-flash/exact: HTTP Error 503: Service Unavailable", "alerted": false}
 {"ts": "2026-12-30T23:51:15+00:00", "kind": "error", "provider": "Google Gemini", "detail": "probe Google Gemini/gemini-3.8-flash/reason: The read operation timed out", "alerted": false}
+{"ts": "2027-01-01T21:09:38+00:00", "kind": "error", "provider": "Google Gemini", "detail": "probe Google Gemini/gemini-3.8-flash/arith: The read operation timed out", "alerted": false}
